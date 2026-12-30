@@ -8,17 +8,23 @@
  * تنظيف المدخلات
  */
 function sanitize($input) {
-    if (is_array($input)) {
-        return array_map('sanitize', $input);
+    // Every call site expects a string. Array/object input (e.g. ?q[]=x or
+    // email[]=x) previously came back as an array and crashed strlen()/DB
+    // binding downstream; null hit trim() deprecations. Fail to '' instead.
+    if (!is_scalar($input)) {
+        return '';
     }
-    return htmlspecialchars(strip_tags(trim($input)), ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars(strip_tags(trim((string) $input)), ENT_QUOTES, 'UTF-8');
 }
 
 /**
  * تنظيف المدخلات مع السماح بـ HTML
  */
 function sanitizeHtml($input) {
-    return htmlspecialchars(trim($input), ENT_QUOTES, 'UTF-8');
+    if (!is_scalar($input)) {
+        return '';
+    }
+    return htmlspecialchars(trim((string) $input), ENT_QUOTES, 'UTF-8');
 }
 
 /**
