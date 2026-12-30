@@ -32,9 +32,9 @@ define('SESSION_LIFETIME', 86400); // 24 ساعة
 // إعدادات الأمان
 define('CSRF_TOKEN_NAME', '_csrf_token');
 
-// إعدادات الأدمن الافتراضية
-define('DEFAULT_ADMIN_EMAIL', 'contact@gmail.com');
-define('DEFAULT_ADMIN_PASS', 'BBS_)AhQIM]nOdQ.mXhp[m1nW}m$ng%t~j]c03QDaiBZTIyA06');
+// إعدادات الأدمن الافتراضية: من البيئة فقط، لا أسرار داخل المستودع
+define('DEFAULT_ADMIN_EMAIL', getenv('DEFAULT_ADMIN_EMAIL') ?: '');
+define('DEFAULT_ADMIN_PASS', getenv('DEFAULT_ADMIN_PASS') ?: '');
 
 // المنطقة الزمنية
 date_default_timezone_set('Asia/Damascus');
