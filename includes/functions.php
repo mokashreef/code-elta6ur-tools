@@ -408,8 +408,21 @@ function getCategoryIcon($category) {
  * تنسيق التاريخ بالعربي
  */
 function formatDate($date) {
-    $timestamp = strtotime($date);
+    // Empty/invalid stored dates (null created_at, legacy rows) made
+    // strtotime() return false, which rendered as 1970/01/01; a future
+    // date (clock skew / scheduled row) has a negative diff and fell
+    // into the "< 60" branch, showing "الآن" for a date days ahead.
+    if (!is_scalar($date) || trim((string) $date) === '') {
+        return '—';
+    }
+    $timestamp = strtotime((string) $date);
+    if ($timestamp === false) {
+        return '—';
+    }
     $diff = time() - $timestamp;
+    if ($diff < 0) {
+        return date('Y/m/d', $timestamp);
+    }
     
     if ($diff < 60) return 'الآن';
     if ($diff < 3600) return floor($diff / 60) . ' دقيقة';
